@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | Food Rescue Intelligence Network</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="shell">
+
+  <!-- Brand panel -->
+  <aside class="brand-panel">
+    <a class="brand" href="register.html" aria-label="Food Rescue Intelligence Network">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="16" fill="#f2b632"/>
+        <path d="M32 49c-9 0-16-6.5-16-15.5C16 24 24 15 46 14c.5 22-5 35-14 35z" fill="#12362a"/>
+        <path d="M22 44c5-9 11-15 19-20" stroke="#f2b632" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">Food Rescue<span>Intelligence Network</span></span>
+    </a>
+
+    <h1 class="tagline"><span>Predict surplus.</span><span>Rescue food.</span><span>Reduce waste.</span></h1>
+
+    <ol class="flow" aria-label="How it works">
+      <li><strong>Predict</strong><span>Businesses see how much food is likely to go unsold.</span></li>
+      <li><strong>Match</strong><span>NGOs and shelters are ranked by distance, food type and capacity.</span></li>
+      <li><strong>Reserve</strong><span>An NGO claims a quantity, and nobody else can claim the same food.</span></li>
+      <li><strong>Rescue</strong><span>The food is collected, and the meals are counted.</span></li>
+    </ol>
+  </aside>
+
+  <!-- Form panel -->
+  <main class="form-panel">
+    <div class="form-wrap">
+      <header class="form-head">
+        <h2>Log in</h2>
+        <p>Use the email and password you registered with. You will land on the right home page for your role.</p>
+      </header>
+
+      <div class="banner" id="form-banner" role="alert" hidden></div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" maxlength="254" placeholder="name@example.com" aria-describedby="err-email">
+          <p class="field-error" id="err-email"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" name="password" autocomplete="current-password" maxlength="128" aria-describedby="err-password">
+            <button type="button" class="toggle-pw" id="toggle-pw" aria-pressed="false" aria-controls="password">Show</button>
+          </div>
+          <p class="field-error" id="err-password"></p>
+        </div>
+
+        <div class="field" style="margin-top:22px">
+          <div id="human"></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            <span class="spin" aria-hidden="true"></span><span id="submit-label">Log in</span>
+          </button>
+        </div>
+      </form>
+
+      <p class="form-foot">New here? <a href="register.html">Create an account</a></p>
+    </div>
+  </main>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/captcha.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>
