@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Rescue Intelligence Network</title><link rel="stylesheet" href="style.css"></head><body>
+<main>
+<section class="hero"><h1>Predict Surplus. Rescue Food. Reduce Waste.</h1>
+<p>Bakeries, restaurants and canteens forecast what they will not sell, and NGOs and shelters collect it before it is wasted.</p>
+<a class="btn" href="register.html">Get Started</a><a class="btn sec" href="about.html">Learn More</a><a class="btn sec" href="login.html">Login</a></section>
+<h2>How it works</h2>
+<div class="grid g4 steps">
+<div class="card"><strong>Predict</strong><p>A model forecasts tomorrow's demand for each item from past sales, weekdays and holidays.</p></div>
+<div class="card"><strong>Match</strong><p>Expected leftovers are matched with nearby NGOs and shelters that can use them.</p></div>
+<div class="card"><strong>Reserve</strong><p>NGOs reserve the quantity they need and agree a pickup window.</p></div>
+<div class="card"><strong>Rescue</strong><p>Food is collected on time and the meals rescued are counted.</p></div></div>
+<h2 style="margin-top:1.6rem">Impact so far</h2>
+<div class="grid g4" aria-live="polite">
+<div class="card kpi"><div class="v" id="c1">–</div><div class="l">items offered for rescue</div></div>
+<div class="card kpi"><div class="v" id="c2">–</div><div class="l">items collected</div></div>
+<div class="card kpi"><div class="v" id="c3">–</div><div class="l">offers published</div></div></div>
+<p class="est" id="impactNote"></p>
+<p style="margin-top:1.4rem"><a href="business_overview.html">Open the food business dashboard (demo)</a></p>
+</main><footer>Department of Statistics and Data Science, CHRIST University. The platform does not transport food or certify food safety.</footer>
+<script src="api.js"></script>
+<script>
+function count(el, to) { if (to <= 0) { el.textContent = num(to); return; } let n = 0; const step = Math.max(1, Math.ceil(to / 40));
+  const t = setInterval(() => { n = Math.min(to, n + step); el.textContent = num(n); if (n >= to) clearInterval(t); }, 25); }
+api("/api/reports/impact").then(r => { count($("c1"), r.items_offered); count($("c2"), r.items_collected); count($("c3"), r.offers); })
+  .catch(() => { $("impactNote").textContent = "Live impact figures are not available right now."; });
+</script></body></html>

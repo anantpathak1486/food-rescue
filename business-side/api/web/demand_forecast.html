@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demand Forecast | Food Rescue</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script></head><body>
+<main><h1>Demand forecast</h1><p class="sub">Expected sales for the next 7 days after your latest sales record.</p><div id="out"></div>
+<div class="card"><div class="row"><div style="max-width:320px"><label for="item">Item</label><select id="item"></select></div><div style="flex:0 0 auto"><button id="go">Generate forecast</button></div></div></div>
+<div id="res" hidden>
+<div id="warn"></div>
+<div class="grid g2" style="margin-top:1rem">
+<div class="card"><h2>Past 28 days and the next 7</h2><canvas id="chart" height="220" role="img" aria-label="Line chart of past sales and forecast demand"></canvas></div>
+<div class="card"><h2>Forecast by day <span class="tag grey">estimate</span></h2><div class="tw"><table><thead><tr><th>Date</th><th>Day</th><th class="n">Predicted demand</th></tr></thead><tbody id="fc"></tbody></table></div>
+<p class="est" id="meta"></p></div></div></div>
+</main><script src="api.js"></script><script src="forecast.js"></script></body></html>

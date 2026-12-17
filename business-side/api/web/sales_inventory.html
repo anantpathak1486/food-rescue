@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales &amp; Inventory | Food Rescue</title><link rel="stylesheet" href="style.css"></head><body>
+<main><h1>Sales &amp; inventory</h1><p class="sub">Record what you sold and what you made each day. The forecast learns from this.</p><div id="out"></div>
+<div class="card"><label for="item">Item</label><select id="item" style="max-width:320px"></select></div>
+<div class="grid g2" style="margin-top:1rem">
+<form class="card" id="saleF" novalidate><h2>Add or correct a day's sales</h2>
+<div class="row"><div><label for="sd">Date</label><input type="date" id="sd" required></div><div><label for="sq">Quantity sold</label><input type="number" id="sq" min="0" step="1" required></div></div>
+<p style="margin-top:.9rem"><button>Save sales</button></p></form>
+<form class="card" id="stockF" novalidate><h2>Set stock made for a day</h2>
+<div class="row"><div><label for="td">Date</label><input type="date" id="td" required></div><div><label for="tq">Quantity made / in stock</label><input type="number" id="tq" min="0" step="1" required></div></div>
+<p style="margin-top:.9rem"><button>Save stock</button></p></form></div>
+<div class="card" style="margin-top:1rem"><h2>Upload many sales at once (CSV)</h2>
+<p class="est">Columns: <code>item,date,quantity</code> with dates as YYYY-MM-DD, for example <code>Croissant,2022-10-01,64</code>. Up to 5,000 rows.</p>
+<div class="row"><div><input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file"></div><div style="flex:0 0 auto"><button id="up" class="sec" disabled>Upload</button></div></div><div id="upOut"></div></div>
+<div class="card" style="margin-top:1rem"><h2>Last 30 days</h2><div class="tw" id="hist"></div></div>
+</main><script src="api.js"></script><script src="sales.js"></script></body></html>

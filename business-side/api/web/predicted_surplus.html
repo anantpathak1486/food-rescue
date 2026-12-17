@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predicted Surplus | Food Rescue</title><link rel="stylesheet" href="style.css"></head><body>
+<main><h1>Predicted surplus</h1><p class="sub">Enter how much you will have in stock. Surplus is stock minus predicted demand.</p><div id="out"></div>
+<div class="card"><div class="row"><div style="max-width:220px"><label for="date">Date</label><input type="date" id="date"></div><div style="flex:0 0 auto"><button id="go">Show surplus</button></div></div></div>
+<div class="card" style="margin-top:1rem"><div class="tw"><table><thead><tr><th>Item</th><th class="n">Predicted demand</th><th>Stock</th><th class="n">Predicted surplus</th><th class="n">Suggested offer</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Choose a date.</td></tr></tbody></table></div>
+<p class="est">Estimates, not guarantees. The suggested offer keeps a 10% buffer above predicted demand so you do not run out. Forecasts reach 7 days past your latest sales.</p></div>
+<dialog id="dlg"><form method="dialog" id="pf"><h2 id="dt">Publish offer</h2><div id="dOut"></div>
+<label for="dq">Quantity to offer</label><input type="number" id="dq" min="1" step="1" required>
+<div class="row"><div><label for="ds">Pickup from</label><input type="time" id="ds" required></div><div><label for="de">Pickup until</label><input type="time" id="de" required></div></div>
+<p style="margin-top:1rem"><button type="submit" id="dgo">Publish offer</button> <button type="button" class="sec" id="dx">Cancel</button></p></form></dialog>
+</main><script src="api.js"></script><script src="surplus.js"></script></body></html>

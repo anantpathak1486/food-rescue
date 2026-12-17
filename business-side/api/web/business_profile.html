@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile | Food Rescue</title><link rel="stylesheet" href="style.css"></head><body>
+<main><h1>Business profile</h1><p class="sub">These details are shown to NGOs when they view your offers.</p><div id="out"></div>
+<form id="f" class="card" style="max-width:620px" novalidate>
+<label for="name">Business name</label><input id="name" required maxlength="150">
+<label for="type">Business type</label><select id="type"><option>Bakery</option><option>Restaurant</option><option>Canteen</option><option>Hotel</option><option>Grocery</option><option>Other</option></select>
+<label for="address">Address</label><input id="address" maxlength="255">
+<p class="est">Map coordinates (used for distance matching): <span id="coords">–</span>. They are set from the address at registration.</p>
+<label for="phone">Phone</label><input id="phone" inputmode="tel" maxlength="20">
+<div class="row"><div><label for="ps">Usual pickup window starts</label><input id="ps" type="time" required></div><div><label for="pe">…and ends</label><input id="pe" type="time" required></div></div>
+<p style="margin-top:1rem"><button type="submit" id="save">Save changes</button></p></form></main>
+<script src="api.js"></script><script src="profile.js"></script></body></html>

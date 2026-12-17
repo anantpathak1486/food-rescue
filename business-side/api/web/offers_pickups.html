@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offers &amp; Pickups | Food Rescue</title><link rel="stylesheet" href="style.css"></head><body>
+<main><h1>Offers &amp; pickups</h1><p class="sub">Track what you have offered and what NGOs have reserved.</p><div id="out"></div>
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">My offers</button><button role="tab" id="t2" aria-selected="false">Pickups</button></div>
+<div class="card" id="p1"><div class="tw"><table><thead><tr><th>Date</th><th>Item</th><th class="n">Offered</th><th class="n">Reserved</th><th>Pickup window</th><th>Status</th><th></th></tr></thead><tbody id="offers"></tbody></table></div></div>
+<div class="card" id="p2" hidden><div class="tw"><table><thead><tr><th>Date</th><th>Item</th><th>NGO</th><th class="n">Quantity</th><th>Window</th><th>Status</th></tr></thead><tbody id="pickups"></tbody></table></div></div>
+</main><script src="api.js"></script><script src="offers.js"></script></body></html>

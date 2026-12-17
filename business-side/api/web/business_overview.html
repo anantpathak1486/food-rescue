@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview | Food Rescue</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script></head><body>
+<main><h1>Business overview</h1><p class="sub" id="asof">Loading…</p><div id="err"></div>
+<div class="grid g4" id="kpis"></div>
+<div class="grid g2" style="margin-top:1rem">
+<div class="card"><h2>Total items sold, last 30 days</h2><canvas id="chart" height="200" role="img" aria-label="Line chart of total items sold per day over the last 30 days"></canvas></div>
+<div class="card"><h2>Tomorrow's expected demand</h2><div class="tw"><table><thead><tr><th>Item</th><th class="n">Predicted demand</th><th class="n">Stock</th><th class="n">Surplus</th></tr></thead><tbody id="tom"></tbody></table></div>
+<p class="est">Forecasts are estimates. <a href="demand_forecast.html">Full forecast</a> · <a href="predicted_surplus.html">Surplus and offers</a></p></div></div>
+</main><script src="api.js"></script><script src="overview.js"></script></body></html>
