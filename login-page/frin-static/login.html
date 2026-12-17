@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | SUR+CONNECT</title>
+  <link rel="icon" href="img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="shell">
+
+  <!-- Form panel -->
+  <main class="form-panel">
+    <div class="form-wrap">
+      <header class="lockup">
+        <img class="lockup-mark" src="img/logo-mark.png" alt="" width="440" height="383">
+        <p class="wordmark" aria-label="Sur plus Connect"><span class="w-sur">SUR</span><span class="w-plus">+</span><span class="w-connect">CONNECT</span></p>
+        <p class="tagline">Bridging Surplus. Nourishing Communities.</p>
+      </header>
+
+      <header class="form-head">
+        <h1>Welcome back</h1>
+        <p>Log in to continue.</p>
+      </header>
+
+      <div class="banner" id="form-banner" role="alert" hidden></div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" maxlength="254" placeholder="name@example.com" aria-describedby="err-email">
+          <p class="field-error" id="err-email"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" name="password" autocomplete="current-password" maxlength="128" aria-describedby="err-password">
+            <button type="button" class="toggle-pw" id="toggle-pw" aria-pressed="false" aria-controls="password">Show</button>
+          </div>
+          <p class="field-error" id="err-password"></p>
+        </div>
+
+        <div class="field" style="margin-top:22px">
+          <div id="human"></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            <span class="spin" aria-hidden="true"></span><span id="submit-label">Log in</span>
+          </button>
+        </div>
+      </form>
+
+      <p class="form-foot">New here? <a href="register.html">Create an account</a></p>
+    </div>
+  </main>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/captcha.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

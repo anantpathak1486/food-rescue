@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | SUR+CONNECT</title>
+  <link rel="icon" href="img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="home">
+  <header class="home-bar">
+    <a class="mini-lockup" href="register.html" aria-label="SUR+CONNECT">
+      <img src="img/logo-mark.png" alt="" width="440" height="383">
+      <span class="wordmark"><span class="w-sur">SUR</span><span class="w-plus">+</span><span class="w-connect">CONNECT</span></span>
+    </a>
+    <button type="button" class="btn btn-quiet" id="logout">Log out</button>
+  </header>
+
+  <main>
+    <h1 id="welcome">Welcome</h1>
+    <p class="lead" id="lead"></p>
+    <div class="banner" id="geo-banner" hidden style="margin-top:24px">
+      We could not turn your address into map coordinates, and matching needs them. Check that the address is complete once the profile page is built.
+    </div>
+    <dl class="facts" id="facts"></dl>
+  </main>
+</div>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
