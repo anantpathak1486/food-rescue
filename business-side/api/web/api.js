@@ -29,7 +29,7 @@ function renderNav(active) {
   const links = [["business_overview.html", "Overview"], ["sales_inventory.html", "Sales & Inventory"], ["demand_forecast.html", "Demand Forecast"],
                  ["predicted_surplus.html", "Predicted Surplus"], ["offers_pickups.html", "Offers & Pickups"], ["business_profile.html", "Profile"]];
   document.body.insertAdjacentHTML("afterbegin",
-    `<header class="nav"><a class="brand" href="index.html">Food Rescue Network</a>` +
+    `<header class="nav"><a class="brand" href="index.html"><img src="logo-mark.png" alt=""><span>SUR<b>+CONNECT</b></span></a>` +
     links.map(([h, t]) => `<a class="link ${h === active ? "active" : ""}" href="${h}">${t}</a>`).join("") + `</header>`);
 }
 async function loadItems(select, onlyForecastable = false) {
@@ -37,3 +37,6 @@ async function loadItems(select, onlyForecastable = false) {
   select.innerHTML = items.map(i => `<option value="${i.id}" ${onlyForecastable && !i.forecastable ? "disabled" : ""}>${esc(i.name)}${onlyForecastable && !i.forecastable ? " (no model)" : ""}</option>`).join("");
   return items;
 }
+
+// Chart.js defaults for the dark SUR+CONNECT theme (used by the pages that draw charts)
+function chartTheme() { if (window.Chart) { Chart.defaults.color = "#8d988f"; Chart.defaults.borderColor = "rgba(241,238,221,.10)"; } }

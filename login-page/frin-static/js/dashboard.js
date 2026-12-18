@@ -1,6 +1,8 @@
 (() => {
   const u = store.me();
   if (!u) { location.replace("login.html?next=dashboard.html"); return; }
+/* frin-connector */
+  if (u.role === "BUSINESS" && store.appUrl && store.appUrl()) { location.replace(store.appUrl()); return; }
   const p = u.profile || {};
   const roleName = { BUSINESS: "food business", NGO: "NGO or shelter" }[u.role];
   const page = { BUSINESS: "Business Overview", NGO: "NGO Overview" }[u.role];

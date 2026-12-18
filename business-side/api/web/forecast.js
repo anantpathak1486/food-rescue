@@ -13,9 +13,9 @@ $("go").addEventListener("click", async () => {
     const hist = [...d.history.map(h => h.quantity), ...d.forecast.map(() => null)];
     const fc = [...d.history.map((h, i) => i === d.history.length - 1 ? h.quantity : null), ...d.forecast.map(f => f.predicted_demand)];
     if (chart) chart.destroy();
-    chart = new Chart($("chart"), { type: "line", data: { labels, datasets: [
-      { label: "Actual sales", data: hist, borderColor: "#1f6f4a", pointRadius: 2, tension: .2 },
-      { label: "Forecast (estimate)", data: fc, borderColor: "#e08a1e", borderDash: [6, 4], pointRadius: 3, tension: .2 }] },
+    chart = chartTheme(); new Chart($("chart"), { type: "line", data: { labels, datasets: [
+      { label: "Actual sales", data: hist, borderColor: "#b4e436", pointRadius: 2, tension: .2 },
+      { label: "Forecast (estimate)", data: fc, borderColor: "#f1eedd", borderDash: [6, 4], pointRadius: 3, tension: .2 }] },
       options: { scales: { y: { beginAtZero: true } } } });
   } catch (e) { $("res").hidden = true; msg($("out"), e.message); }
   $("go").disabled = false; $("go").textContent = "Generate forecast";

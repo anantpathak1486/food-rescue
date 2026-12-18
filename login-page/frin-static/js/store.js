@@ -1,48 +1,38 @@
-/* Stand-in for the Flask API, kept in the browser (localStorage) so the pages run with no server.
-   Every function returns { ok, status, data } like the real API will, so when the back end exists
-   you only change the bodies in this file to fetch() calls. Pages do not need to change.
+/* Drop-in replacement for login-page/frin-static/js/store.js that talks to the connector gateway
+   instead of keeping accounts in localStorage. Same window.store API, same { ok, status, data } results,
+   so register.html, login.html and their scripts need no changes.
 
-   Data lives in this browser only: clearing site data removes all accounts. */
+   Gateway address: set window.FRIN_GATEWAY before this script loads, otherwise http://localhost:5001. */
 (() => {
-  const USERS_KEY = "frin_users";
+  const GATEWAY = (window.FRIN_GATEWAY || "http://localhost:5001").replace(/\/$/, "");
   const SESSION_KEY = "frin_session";
-  const SESSION_HOURS = 8;
   const BUSINESS_TYPES = ["Restaurant", "Bakery", "Cafe", "Hotel or catering", "Grocery or supermarket", "Other"];
-
   const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
   const PHONE_RE = /^\+?[0-9][0-9 ()\-]{8,18}[0-9]$/;
 
   const clean = (v) => String(v ?? "").trim().replace(/\s+/g, " ");
   const result = (status, data) => ({ ok: status < 400, status, data });
 
-  const load = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; } catch (e) { return []; } };
-  const save = (users) => localStorage.setItem(USERS_KEY, JSON.stringify(users));
-
-  // ---------- password hashing ----------
-  const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-
-  async function hashPassword(password, salt) {
-    if (window.crypto && crypto.subtle) {                    // PBKDF2, 150,000 rounds
-      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-      const bits = await crypto.subtle.deriveBits(
-        { name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 150000, hash: "SHA-256" }, key, 256);
-      return hex(bits);
+  async function call(method, path, body, token) {
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+    try {
+      const res = await fetch(GATEWAY + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+      let data = {};
+      try { data = await res.json(); } catch (e) { /* empty body */ }
+      return result(res.status, data);
+    } catch (e) {
+      return result(503, { error: "Cannot reach the connector at " + GATEWAY + ". Start it with start_all.py and try again." });
     }
-    let h = 5381;                                            // very old browsers only: weak fallback
-    for (const c of salt + password) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0;
-    return "weak-" + h.toString(16);
   }
 
-  const newSalt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
-
-  // ---------- validation (same rules the server will use) ----------
+  // Quick checks so people get instant feedback. The gateway repeats every rule.
   function passwordProblem(pw) {
     if (pw.length < 8) return "Use at least 8 characters.";
     if (pw.length > 128) return "Use 128 characters or fewer.";
     if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return "Include at least one letter and one number.";
     return "";
   }
-
   function validate(d) {
     const e = {};
     if (!["BUSINESS", "NGO"].includes(d.role)) e.role = "Choose Food business or NGO / shelter.";
@@ -63,8 +53,7 @@
     return e;
   }
 
-  /* Address to latitude/longitude through OpenStreetMap, best effort. Needs internet; on any
-     failure the account is still created without coordinates. */
+  /* Address to latitude/longitude through OpenStreetMap, best effort (same as the local store). */
   async function geocode(address) {
     try {
       const ctl = new AbortController();
@@ -78,61 +67,50 @@
     return { latitude: null, longitude: null };
   }
 
-  // ---------- sessions ----------
-  function startSession(user) {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ user_id: user.user_id, expires: Date.now() + SESSION_HOURS * 3600 * 1000 }));
-    return result(200, { role: user.role, name: user.full_name, redirect: "dashboard.html" });
+  // ---------- session kept in this browser: the token plus a copy of the user, so me() can stay synchronous ----------
+  function readSession() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SESSION_KEY));
+      return s && s.expires > Date.now() ? s : null;
+    } catch (e) { return null; }
+  }
+  function startSession(data, status) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      token: data.token, user: data.user, business_id: data.business_id,
+      expires: Date.now() + (data.expires_in || 8 * 3600) * 1000 }));
+    // Business users continue in the business pages, which run on the gateway (a different origin),
+    // so the session travels in the URL fragment (never sent to a server) to handoff.html.
+    const redirect = data.role === "BUSINESS"
+      ? GATEWAY + "/handoff.html#token=" + encodeURIComponent(data.token) + "&business_id=" + data.business_id
+      : "dashboard.html";
+    return result(status, { role: data.role, name: data.name, redirect });
   }
 
-  // Five wrong passwords in a minute pauses logins for the rest of that minute.
-  const attempts = [];
-
-  // ---------- the "API" ----------
   window.store = {
     async emailAvailable(email) {
       email = clean(email).toLowerCase();
       if (!EMAIL_RE.test(email)) return result(200, { available: null });
-      return result(200, { available: !load().some((u) => u.email === email) });
+      const r = await call("GET", "/auth/email-available?email=" + encodeURIComponent(email));
+      return r.ok ? r : result(200, { available: null });          // if the gateway is down, the form still submits and shows the real error
     },
 
     async register(body) {
       if (clean(body.website)) return result(400, { error: "Registration could not be completed." });   // honeypot
-
       const d = {};
       ["role", "full_name", "email", "phone", "address", "business_name", "business_type",
        "org_name", "contact_person", "storage_capacity"].forEach((k) => (d[k] = clean(body[k])));
       d.role = d.role.toUpperCase();
       d.email = d.email.toLowerCase();
       d.password = String(body.password ?? "");
-
       const fields = validate(d);
       if (Object.keys(fields).length) return result(400, { error: "Please fix the highlighted fields.", fields });
-
-      const users = load();
-      if (users.some((u) => u.email === d.email)) {
-        return result(409, { error: "That email is already registered.", fields: { email: "That email is already registered. Log in instead." } });
-      }
       // The robot proof is spent last, so a typo elsewhere does not waste it.
       if (!HumanCheck.spend(body.captcha_token)) {
         return result(400, { error: "Confirm that you are not a robot.", fields: { captcha: "Confirm that you are not a robot, then try again." } });
       }
-
       const coords = await geocode(d.address);
-      const salt = newSalt();
-      const user = {
-        user_id: (users.reduce((m, u) => Math.max(m, u.user_id), 0)) + 1,
-        role: d.role, full_name: d.full_name, email: d.email, phone: d.phone,
-        salt, password_hash: await hashPassword(d.password, salt),
-        account_status: "ACTIVE", created_at: new Date().toISOString(),
-        profile: d.role === "BUSINESS"
-          ? { name: d.business_name, type: d.business_type, address: d.address, ...coords }
-          : { name: d.org_name, contact_person: d.contact_person, storage_capacity_kg: Number(d.storage_capacity), address: d.address, ...coords },
-      };
-      users.push(user);
-      save(users);
-      const res = startSession(user);
-      res.status = 201;
-      return res;
+      const r = await call("POST", "/auth/register", { ...d, ...coords });
+      return r.ok ? startSession(r.data, r.status) : r;
     },
 
     async login({ email, password, captcha_token }) {
@@ -141,34 +119,40 @@
       if (!EMAIL_RE.test(email)) fields.email = "Enter the email you registered with.";
       if (!password) fields.password = "Enter your password.";
       if (Object.keys(fields).length) return result(400, { error: "Please fix the highlighted fields.", fields });
-
-      const now = Date.now();
-      while (attempts.length && now - attempts[0] > 60000) attempts.shift();
-      if (attempts.length >= 5) return result(429, { error: "Too many attempts. Wait a minute and try again." });
-
       if (!HumanCheck.spend(captcha_token)) {
         return result(400, { error: "Confirm that you are not a robot.", fields: { captcha: "Confirm that you are not a robot, then try again." } });
       }
-
-      const user = load().find((u) => u.email === email);
-      const ok = user && (await hashPassword(password, user.salt)) === user.password_hash;
-      if (!ok) { attempts.push(now); return result(401, { error: "Wrong email or password." }); }
-      if (user.account_status !== "ACTIVE") return result(403, { error: "This account has been deactivated. Contact an administrator." });
-      return startSession(user);
+      const r = await call("POST", "/auth/login", { email, password });
+      return r.ok ? startSession(r.data, r.status) : r;
     },
 
-    /* The signed-in user, or null. */
+    /* The signed-in user, or null. Synchronous: reads the copy saved at login. */
     me() {
-      try {
-        const s = JSON.parse(localStorage.getItem(SESSION_KEY));
-        if (!s || s.expires < Date.now()) return null;
-        const u = load().find((x) => x.user_id === s.user_id);
-        return u && u.account_status === "ACTIVE"
-          ? { role: u.role, full_name: u.full_name, email: u.email, phone: u.phone, profile: u.profile }
-          : null;
-      } catch (e) { return null; }
+      const s = readSession();
+      return s ? s.user : null;
     },
 
-    logout() { localStorage.removeItem(SESSION_KEY); },
+    /* Asks the gateway whether the token is still good (call from pages that can wait). Signs out if not. */
+    async verify() {
+      const s = readSession();
+      if (!s) return null;
+      const r = await call("GET", "/auth/me", null, s.token);
+      if (r.status === 401) { localStorage.removeItem(SESSION_KEY); return null; }
+      return r.ok ? r.data : s.user;
+    },
+
+    /* Where a signed-in business user continues. */
+    appUrl() {
+      const s = readSession();
+      return s && s.user.role === "BUSINESS"
+        ? GATEWAY + "/handoff.html#token=" + encodeURIComponent(s.token) + "&business_id=" + s.business_id
+        : null;
+    },
+
+    logout() {
+      const s = readSession();
+      localStorage.removeItem(SESSION_KEY);
+      if (s) call("POST", "/auth/logout", null, s.token);
+    },
   };
 })();
