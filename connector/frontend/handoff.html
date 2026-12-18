@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Signing you in…</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="font-family:system-ui,sans-serif;padding:2rem"><p id="m">Signing you in…</p>
+<script>
+/* The login page (localhost:5500) sends the browser here with the session in the URL fragment.
+   A fragment is never sent to any server. This page stores it for this origin (the gateway), where the
+   business pages read it, removes it from the address bar, and opens the business overview. */
+(function () {
+  var p = new URLSearchParams(location.hash.slice(1));
+  var token = p.get("token"), bid = p.get("business_id");
+  if (!token || !/^[A-Za-z0-9_\-.]+$/.test(token) || !/^\d+$/.test(bid || "")) {
+    document.getElementById("m").textContent = "That sign-in link is not valid. Redirecting to the login page…";
+    setTimeout(function () { location.replace("/login.html"); }, 1200); return;
+  }
+  try { localStorage.setItem("token", token); localStorage.setItem("business_id", bid); }
+  catch (e) { document.getElementById("m").textContent = "Your browser blocks local storage, so the business pages cannot keep you signed in."; return; }
+  history.replaceState(null, "", location.pathname);
+  location.replace("/business_overview.html");
+})();
+</script></body></html>
